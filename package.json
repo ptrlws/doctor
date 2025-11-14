@@ -17,6 +17,7 @@
   },
   "scripts": {
     "start": "npm run build",
+    "preflight": "node scripts/preflight.js",
     "build": "npm run clean && tsc && tsc-alias",
     "watch": "node ./scripts/reset-debug.js && tsc -w",
     "watch:debug": "node ./scripts/init-debug.js && tsc -w",
