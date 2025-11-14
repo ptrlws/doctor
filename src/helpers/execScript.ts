@@ -64,6 +64,11 @@ const promiseExecScript = async <T>(
     );
     Logger.debug(`Command: ${cmdToExec}`);
 
+    if (CliCommand.getDryRun()) {
+      Logger.debug(`[dry-run] Skipping execution: ${cmdToExec}`);
+      return resolve(("" as unknown) as T);
+    }
+
     if (shouldSpawn) {
       const execution = spawn(CliCommand.getName(), [...args]);
 
@@ -92,7 +97,8 @@ const promiseExecScript = async <T>(
 
         resolve(stdout as any as T);
       } catch (e) {
-        reject(e.message);
+        const error = e instanceof Error ? e : new Error(e as any);
+        reject(error);
       }
     }
   });
