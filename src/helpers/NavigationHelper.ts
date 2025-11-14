@@ -6,6 +6,14 @@ import { Logger } from "./logger";
 
 type LocationType = "QuickLaunch" | "TopNavigationBar";
 const WEIGHT_VALUE = 99999;
+const DEFAULT_NAV_ID = "navigation_item";
+
+const toLowerValue = (value?: string | null): string => {
+  if (typeof value === "undefined" || value === null) {
+    return "";
+  }
+  return value.toString().toLowerCase();
+};
 
 export class NavigationHelper {
   private static qlElms: NavigationItem[] | string = null;
@@ -172,7 +180,7 @@ export class NavigationHelper {
     let crntItem: MenuItem | null = null;
     // Create the parent items if needed
     if (item && item.parent) {
-      const parentIds = item.parent.toLowerCase().replace(/ /g, "").split("/");
+      const parentIds = toLowerValue(item.parent).replace(/ /g, "").split("/");
       for (let idx = 0; idx < parentIds.length; idx++) {
         const parentId = parentIds[idx];
         const itemSet = idx === 0 ? items : crntItem.items || [];
@@ -217,8 +225,9 @@ export class NavigationHelper {
       );
     } else {
       // Add the new item to the menu
+      const navIdSource = item.id || item.name || title || slug || DEFAULT_NAV_ID;
       (crntItem ? crntItem.items : items).push({
-        id: (item.id || item.name || title).toLowerCase().replace(/ /g, ""),
+        id: toLowerValue(navIdSource).replace(/ /g, ""),
         url: slug
           ? `${webUrl}${webUrl.endsWith("/") ? "" : "/"}sitepages/${slug}`
           : "",
@@ -394,10 +403,12 @@ export class NavigationHelper {
    * @param b
    */
   private static alphabeticalSorting(a: MenuItem, b: MenuItem) {
-    if ((a.name || a.id).toLowerCase() < (b.name || b.id).toLowerCase()) {
+    const valueA = toLowerValue(a.name || a.id);
+    const valueB = toLowerValue(b.name || b.id);
+    if (valueA < valueB) {
       return -1;
     }
-    if ((a.name || a.id).toLowerCase() > (b.name || b.id).toLowerCase()) {
+    if (valueA > valueB) {
       return 1;
     }
     return 0;

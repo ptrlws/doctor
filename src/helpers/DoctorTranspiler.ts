@@ -40,17 +40,23 @@ export class DoctorTranspiler {
       (async () => {
         const { files } = ctx;
 
-        await PagesHelper.getAllPages(webUrl);
+        const shouldLoadExistingPages =
+          options.skipExistingPages ||
+          (options.cleanEnd && options.confirm);
+        if (shouldLoadExistingPages) {
+          await PagesHelper.getAllPages(webUrl);
+        }
 
         for (const file of files) {
           try {
             await this.processFile(file, observer, options, output);
-          } catch (e) {
-            observer.error(e);
-            Logger.debug(e.message);
+          } catch (err) {
+            const error = err instanceof Error ? err : new Error(err as any);
+            observer.error(error);
+            Logger.debug(error.message);
 
             if (!options.continueOnError) {
-              throw e.message;
+              throw error;
             }
           }
         }
@@ -162,8 +168,8 @@ export class DoctorTranspiler {
               markup.content,
               options
             );
-          } catch (e) {
-            throw e.message;
+          } catch (err) {
+            throw (err instanceof Error ? err : new Error(err as any));
           }
         }
 
@@ -223,7 +229,22 @@ export class DoctorTranspiler {
               slug
             );
             if (controlData) {
-              const webparts: Control[] = JSON.parse(controlData);
+              let webparts: Control[] = JSON.parse(controlData);
+              const hasSections = webparts.some(
+                (control) =>
+                  typeof control.controlType === "undefined" && control.position
+              );
+              if (!hasSections) {
+                Logger.debug(
+                  `No sections found for ${slug}. Adding default section.`
+                );
+                await PagesHelper.ensureDefaultSection(webUrl, slug);
+                const refreshedControls = await PagesHelper.getPageControls(
+                  webUrl,
+                  slug
+                );
+                webparts = JSON.parse(refreshedControls || "[]");
+              }
               const markdownWp: Control = webparts.find(
                 (c: Control) =>
                   c.webPartData && c.webPartData.title === webPartTitle
@@ -357,10 +378,11 @@ export class DoctorTranspiler {
         );
         contents = contents.replace(new RegExp(imgSource, "g"), imgUrl);
         StatusHelper.addImage();
-      } catch (e) {
+      } catch (err) {
+        const error = err instanceof Error ? err : new Error(err as any);
         return Promise.reject(
           new Error(
-            `Something failed while uploading the image asset. ${e.message}`
+            `Something failed while uploading the image asset. ${error.message}`
           )
         );
       }
