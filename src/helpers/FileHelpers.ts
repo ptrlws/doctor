@@ -104,12 +104,12 @@ export class FileHelpers {
           const relPath =
             normalizedServerUrl.split(normalizedFolder).pop() || "";
           const filePath = `${crntFolder}${relPath}`;
-            await execScript<string>(
-              ArgumentsHelper.parse(
-                `spo file remove --webUrl "${webUrl}" --url "${filePath}" --force`
-              ),
-              CliCommand.getRetry()
-            );
+          await execScript<string>(
+            ArgumentsHelper.parse(
+              `spo file remove --webUrl "${webUrl}" --url "${filePath}" --confirm`
+            ),
+            CliCommand.getRetry()
+          );
         }
 
         let folderData: Folder[] | string = await execScript<string>(
@@ -140,12 +140,12 @@ export class FileHelpers {
           const relPath =
             normalizedServerUrl.split(normalizedFolder).pop() || "";
           const folderPath = `${crntFolder}${relPath}`;
-            await execScript<string>(
-              ArgumentsHelper.parse(
-                `spo folder remove --webUrl "${webUrl}" --folderUrl "${folderPath}" --force`
-              ),
-              CliCommand.getRetry()
-            );
+          await execScript<string>(
+            ArgumentsHelper.parse(
+              `spo folder remove --webUrl "${webUrl}" --folderUrl "${folderPath}" --confirm`
+            ),
+            CliCommand.getRetry()
+          );
         }
       } catch (err) {
         throw (err instanceof Error ? err : new Error(err as any));

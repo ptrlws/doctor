@@ -304,7 +304,7 @@ export class NavigationHelper {
     if (id) {
       await execScript(
         ArgumentsHelper.parse(
-          `spo navigation node remove --webUrl "${webUrl}" --location "${type}" --id "${id}" --force`
+          `spo navigation node remove --webUrl "${webUrl}" --location "${type}" --id "${id}" --confirm`
         ),
         CliCommand.getRetry()
       );
