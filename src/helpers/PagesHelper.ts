@@ -63,7 +63,7 @@ export class PagesHelper {
               const relUrl = FileHelpers.getRelUrl(webUrl, filePath);
               await execScript<string>(
                 ArgumentsHelper.parse(
-                  `spo file remove --webUrl "${webUrl}" --url "${relUrl}" --confirm`
+                  `spo file remove --webUrl "${webUrl}" --url "${relUrl}" --force`
                 ),
                 CliCommand.getRetry()
               );
